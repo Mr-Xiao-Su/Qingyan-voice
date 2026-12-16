@@ -1,0 +1,11 @@
+/build/
+/dist/
+/release/
+/model/
+node_modules/
+__pycache__/
+*.wav
+*.pcm
+*.log
+.env*
+*.spec

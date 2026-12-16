@@ -1,0 +1,21 @@
+from pathlib import Path
+import os, sys, subprocess as sp, shutil, hashlib
+os.chdir(Path(__file__).resolve().parent)
+compiler = os.environ.get('ISCC') or shutil.which('ISCC.exe') or str(Path(os.environ['LOCALAPPDATA'])/'Programs/Inno Setup 6/ISCC.exe')
+sp.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--windowed','--onedir','--noupx','--name','Qingyan','--icon','design/qingyan.ico','--hidden-import','pystray._win32','app_gui.py'],check=True)
+out=Path('dist/Qingyan')
+def copy(src,dest=None):
+    target=out/(dest or src)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if Path(src).is_dir(): shutil.copytree(src,target)
+    else: shutil.copy2(src,target)
+for name in 'LICENSE design packaging_licenses identity.js receiver_auth.js keyboard_hid.js kb6_audio.js kb6_diagnostics.js m4_hid.js m4_reader_worker_v2.js m4_service_worker_v2.js recognizer.js model/sensevoice.int8.onnx model/sensevoice.tokens.txt model/punct-ct-transformer-zh-en-int8.onnx'.split(): copy(name)
+for name in 'node-addon-api node-hid pkg-prebuilds sherpa-onnx-node sherpa-onnx-win-x64'.split():copy('node_modules/'+name)
+copy('vendor/mi-sbc','node_modules/mi-sbc')
+copy(shutil.which('node.exe'),'runtime/node/node.exe')
+sp.run([str((out/'runtime/node/node.exe').resolve()),'-e',"require('node-hid');if(require('mi-sbc').init()!==0)process.exit(1);let r=new(require('./recognizer').OfflineChineseRecognizer)();if(!r.punctuation||r.modelName!=='SenseVoice')process.exit(2);console.log(r.recognizeWav('../../model/sample.wav'))"],cwd=out,check=True)
+sp.run([compiler,'/Qp','installer/Qingyan.iss'],check=True)
+f=Path('release/Qingyan-0.1.0-windows-x64-Setup.exe')
+with f.open('rb') as fp: digest=hashlib.file_digest(fp,'sha256').hexdigest()
+(f.parent/'SHA256SUMS.txt').write_text(digest+'  '+f.name+'\n',encoding='ascii',newline='\n')
+print(f,f.stat().st_size,digest)

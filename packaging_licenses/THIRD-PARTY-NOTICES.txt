@@ -1,0 +1,38 @@
+Qingyan Notices
+==================================================
+
+Runtime
+-------
+Python 3.14: see Python-LICENSE.txt.
+Node.js: see NODE-LICENSE.txt.
+
+Python packages
+---------------
+PyInstaller: GPL-2.0-or-later with bootloader exception; PyInstaller files are
+included in the executable build under the terms of that exception.
+Pillow: HPND license; pystray: LGPL-3.0. Their notices are included in
+the individual Pillow and pystray license files.
+
+Node packages
+-------------
+node-hid: BSD license; hidapi is distributed under BSD-compatible terms.
+See node-hid-BSD.txt and hidapi-BSD.txt.
+node-addon-api and pkg-prebuilds use MIT licenses; see their package license
+files where included.
+sherpa-onnx and its Node binding: Apache License 2.0. See
+sherpa-onnx-APACHE-2.0.txt.
+ONNX Runtime binaries: MIT license; see ONNXRuntime-LICENSE.txt.
+
+Models
+------
+SenseVoice Small model weights and their derivatives are distributed under
+the FunASR Model Open Source License Agreement v1.1. Preserve the source and
+author attribution and the model name SenseVoice Small. See
+FunASR-MODEL_LICENSE.txt.
+CT-Transformer (Alibaba DAMO Academy / iic), Apache 2.0, converted and quantized by k2-fsa/sherpa-onnx. Apache terms in sherpa-onnx-APACHE-2.0.txt.
+https://modelscope.cn/models/iic/punc_ct-transformer_zh-cn-common-vocab272727-pytorch
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/punctuation-models
+SenseVoice Small by FunASR/FunAudioLLM, ONNX INT8 conversion from sherpa-onnx.
+https://github.com/FunAudioLLM/SenseVoice
+mi-sbc 2.0.0 Copyright MiMouse 2024, MIT. See node_modules/mi-sbc/license.
+pystray source: https://github.com/moses-palmer/pystray/tree/v0.19.5

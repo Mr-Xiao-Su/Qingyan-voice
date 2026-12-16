@@ -1,0 +1,17 @@
+{
+  "name": "m4-offline-voice-input",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Offline M4 voice input using bundled node-hid and sherpa-onnx",
+  "scripts": {
+    "start": "python app_gui.py",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "node-hid": "3.4.0",
+    "mi-sbc": "file:vendor/mi-sbc",
+    "sherpa-onnx-node": "2.0.4",
+    "sherpa-onnx-win-x64": "2.0.4"
+  }
+}

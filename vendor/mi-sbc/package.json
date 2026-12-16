@@ -1,0 +1,27 @@
+{
+    "name": "mi-sbc",
+    "author": "MiMouse",
+    "version": "2.0.0",
+    "main": "index.js",
+    "types": "index.d.ts",
+    "license": "MIT",
+    "scripts": {
+        "config": "node-gyp configure",
+        "install": "pkg-prebuilds-verify ./binding-options.js || node-gyp rebuild",
+        "build": "node-gyp build",
+        "rebuild": "node-gyp clean configure build"
+    },
+    "dependencies": {
+        "node-addon-api": "^3.2.1",
+        "pkg-prebuilds": "^0.2.1"
+    },
+    "binary": {
+        "napi_versions": [
+            4
+        ]
+    },
+    "engines": {
+        "node": ">=12"
+    },
+    "gypfile": true
+}
