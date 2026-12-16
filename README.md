@@ -19,6 +19,6 @@
 
 ## 参与开发
 
-请阅读 [Windows 构建步骤](BUILD.md)。提交问题时提供设备型号、系统版本、复现步骤及脱敏的预期和实际结果，避免附带私人录音。
+如需修改和重新构建，请参阅 [Windows 构建步骤](BUILD.md)。源码 ZIP 解压后依序双击 `一键配置开发环境.bat`、`一键启动开发版.bat`；修改完并完成实机验证后，退出程序再双击 `一键生成安装包.bat`。配置脚本需要联网下载约 220 MB 官方模型，失败可重试，完整哈希校验后才安装模型。新手详细说明见 [开发者上手指南](GETTING-STARTED.md)。提交问题时提供设备型号、系统版本、复现步骤及脱敏的预期和实际结果，避免附带私人录音。
 
 轻言原创代码采用 [MIT](LICENSE)，可自由修改和再发布，分发时须保留许可声明。第三方组件各自授权，见 [第三方说明](packaging_licenses/THIRD-PARTY-NOTICES.txt)。`vendor/mi-sbc` 含 MiMouse 的 MIT 许可预编译 Windows 模块，仓库没有其原生源码。SenseVoice Small 使用 [FunASR 模型协议](packaging_licenses/FunASR-MODEL_LICENSE.txt)。

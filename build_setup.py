@@ -2,6 +2,7 @@ from pathlib import Path
 import os, sys, subprocess as sp, shutil, hashlib
 os.chdir(Path(__file__).resolve().parent)
 compiler = os.environ.get('ISCC') or shutil.which('ISCC.exe') or str(Path(os.environ['LOCALAPPDATA'])/'Programs/Inno Setup 6/ISCC.exe')
+if not Path(compiler).is_file(): raise SystemExit('Inno Setup 6 compiler not found; install it or set ISCC to its full path.')
 sp.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--windowed','--onedir','--noupx','--name','Qingyan','--icon','design/qingyan.ico','--hidden-import','pystray._win32','app_gui.py'],check=True)
 out=Path('dist/Qingyan')
 def copy(src,dest=None):
