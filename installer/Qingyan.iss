@@ -1,8 +1,8 @@
-﻿#define QingyanExe "Qingyan.exe"
+#define QingyanExe "Qingyan.exe"
 [Setup]
 AppId=QingyanVoiceInput
 AppName=轻言
-AppVersion=0.1.0
+AppVersion=0.2.0
 DefaultDirName={localappdata}\Programs\Qingyan
 DisableDirPage=no
 PrivilegesRequired=lowest
@@ -11,7 +11,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\Qingyan.exe
 SetupIconFile=..\design\qingyan.ico
 OutputDir=..\release
-OutputBaseFilename=Qingyan-0.1.0-windows-x64-Setup
+OutputBaseFilename=Qingyan-0.2.0-windows-x64-Setup
 Compression=lzma2/normal
 SolidCompression=yes
 WizardStyle=modern
