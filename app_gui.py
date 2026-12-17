@@ -106,6 +106,8 @@ class M4VoiceApp:
         ttk.Label(frame, text='轻言 · 离线语音输入', font=('Microsoft YaHei UI', 15, 'bold')).pack(anchor='w')
         ttk.Label(frame, text='按住 M4 语音键，或在 KB6 上按住 Fn + 小键盘 0 说话；松开后识别。', wraplength=500).pack(anchor='w', pady=(5, 12))
         self.status = tk.StringVar(value='正在连接咪鼠设备…')
+        self.battery_status = tk.StringVar(value='设备电量读取中…')
+        ttk.Label(frame, textvariable=self.battery_status, foreground='#555555', wraplength=500).pack(anchor='w', pady=(0, 8))
         ttk.Label(frame, textvariable=self.status, foreground='#176b43', wraplength=500).pack(anchor='w', pady=(0, 8))
         ttk.Label(frame, text='识别结果（会自动输入到录音前的窗口，可继续检查或编辑）：').pack(anchor='w')
         self.text = tk.Text(frame, height=9, wrap='word', undo=True, font=('Microsoft YaHei UI', 11))
@@ -145,6 +147,8 @@ class M4VoiceApp:
                 self.status.set('正在验证 M4 接收器…')
             elif kind == 'ready':
                 self.status.set(f"设备已连接（{event.get('model', '咪鼠设备')}）：SenseVoice 离线识别与标点恢复已启用。")
+            elif kind == 'battery':
+                self.battery_status.set(event.get('message', '设备电量暂不可用'))
 
             elif kind == 'capture-start':
                 target = USER32.GetForegroundWindow()
