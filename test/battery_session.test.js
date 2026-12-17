@@ -24,9 +24,9 @@ test('opens each authenticated receiver then queries after the startup delay',()
 });
 
 test('routes live-style reports to the matching device and emits formatted status',()=>{
- const timers=fakeTimers(),events=[];
+ const timers=fakeTimers(),events=[],emit=(type,extra={})=>events.push({type,...extra});
  const m4={key:'m4'},kb6={key:'kb6'};
- const session=createBatterySession({devices:[m4,kb6],send(){},emit:e=>events.push(e),setTimeoutFn:timers.setTimeout,setIntervalFn:timers.setInterval,clearTimeoutFn:timers.clearTimeout,clearIntervalFn:timers.clearInterval});
+ const session=createBatterySession({devices:[m4,kb6],send(){},emit,setTimeoutFn:timers.setTimeout,setIntervalFn:timers.setInterval,clearTimeoutFn:timers.clearTimeout,clearIntervalFn:timers.clearInterval});
  assert.equal(session.handleReport(m4,m4Report),true);
  assert.equal(session.handleReport(kb6,kb6Report),true);
  assert.equal(events.length,2);
@@ -38,9 +38,17 @@ test('routes live-style reports to the matching device and emits formatted statu
  session.stop();
 });
 
+test('emits worker-compatible type and payload arguments',()=>{
+ const timers=fakeTimers(),sent=[],workerEvents=[],device={key:'m4',identity:{model:'MiMouse M4 AI'}};
+ const session=createBatterySession({devices:[device],send(){},emit:(type,extra={})=>workerEvents.push({type,...extra}),setTimeoutFn:timers.setTimeout,setIntervalFn:timers.setInterval,clearTimeoutFn:timers.clearTimeout,clearIntervalFn:timers.clearInterval});
+ session.handleReport(device,m4Report);
+ assert.deepEqual(workerEvents,[{type:'battery',message:'M4 64%（充电状态未知） · KB6 未连接',devices:{m4:{percent:64,rawPercent:64,charging:null,connectionMode:1,source:'device-state'},kb6:null}}]);
+ session.stop();
+});
+
 test('a charge event before state preserves charge while a later state refreshes percent',()=>{
- const timers=fakeTimers(),events=[],device={key:'m4'};
- const session=createBatterySession({devices:[device],send(){},emit:e=>events.push(e),setTimeoutFn:timers.setTimeout,setIntervalFn:timers.setInterval,clearTimeoutFn:timers.clearTimeout,clearIntervalFn:timers.clearInterval});
+ const timers=fakeTimers(),events=[],emit=(type,extra={})=>events.push({type,...extra}),device={key:'m4'};
+ const session=createBatterySession({devices:[device],send(){},emit,setTimeoutFn:timers.setTimeout,setIntervalFn:timers.setInterval,clearTimeoutFn:timers.clearTimeout,clearIntervalFn:timers.clearInterval});
  session.handleReport(device,[5,255,241,254,192,208,2,0,64,239]);
  session.handleReport(device,m4Report);
  assert.equal(events.at(-1).devices.m4.percent,64);

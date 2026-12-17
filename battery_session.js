@@ -3,12 +3,12 @@ const {encodeBatteryOpen,encodeBatteryQuery,parseBatteryReport,mergeBatteryReadi
 function createBatterySession({devices,send,emit,setTimeoutFn=setTimeout,setIntervalFn=setInterval,clearTimeoutFn=clearTimeout,clearIntervalFn=clearInterval}){
  const state={m4:null,kb6:null};
  let queryTimer=null,pollTimer=null,started=false;
- function publish(){emit({type:'battery',message:formatBatteryStatus(state),devices:structuredClone(state)});}
- function poll(){for(const device of devices){try{send(device,encodeBatteryQuery());}catch(error){emit({type:'status',message:`${device.identity.model} 电量查询失败：${error.message}`});}}}
+ function publish(){emit('battery',{message:formatBatteryStatus(state),devices:structuredClone(state)});}
+ function poll(){for(const device of devices){try{send(device,encodeBatteryQuery());}catch(error){emit('status',{message:`${device.identity.model} 电量查询失败：${error.message}`});}}}
  function start(){
   if(started)return;
   started=true;
-  for(const device of devices){try{send(device,encodeBatteryOpen());}catch(error){emit({type:'status',message:`${device.identity.model} 电量初始化失败：${error.message}`});}}
+  for(const device of devices){try{send(device,encodeBatteryOpen());}catch(error){emit('status',{message:`${device.identity.model} 电量初始化失败：${error.message}`});}}
   queryTimer=setTimeoutFn(()=>{queryTimer=null;if(started)poll();},200);
   pollTimer=setIntervalFn(()=>{if(started)poll();},300000);
   queryTimer?.unref?.();pollTimer?.unref?.();
