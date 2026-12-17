@@ -7,29 +7,16 @@ const {decodeKb6PcmReport}=require('./kb6_audio');
 const {formatShortRecordingDiagnostics,createReportShapeSummary}=require('./kb6_diagnostics');
 const {OfflineChineseRecognizer}=require('./recognizer');
 const SBC=require('mi-sbc');
-const {encodeBatteryOpen,encodeBatteryQuery,parseBatteryReport,mergeBatteryReading,formatBatteryStatus}=require('./battery');
-const BATTERY_POLL_MS=5*60*1000;
+const {createBatterySession}=require('./battery_session');
 const START=[5,255,241,254,192,3,0,239],STOP=[5,255,241,254,192,4,0,239],HEARTBEAT=[5,255,241,254,192,5,0,239];
 const M4_MODELS=new Set(['MiMouse M4 AI','咪鼠AI鼠标 M4AI']);
 const MIN_AUDIO_BYTES=10240,MAX_RECORD_MS=30000;
 let handles=[],m4=null,kb6=null,active=null,closed=false,manualToggle=false,lastF8=0,lastBeat=Date.now();
 let kb6ReportShapes=null;
-const batteryState={m4:null,kb6:null};
+let batterySession=null;
 const asr=new OfflineChineseRecognizer(workerData.modelDir,2);
 function emit(type,extra={}){parentPort.postMessage({type,...extra});}
 function send(device,frame){const n=device.handle.write(frame);if(!(Number.isInteger(n)&&n>0))throw new Error('HID write failed');}
-function formatCurrentBattery(){emit('battery',{message:formatBatteryStatus(batteryState),devices:batteryState});}
-function handleBatteryReport(device,report){
- const result=parseBatteryReport(report);
- if(!result)return false;
- const key=device===m4?'m4':device===kb6?'kb6':null;
- if(!key)return false;
- batteryState[key]=mergeBatteryReading(batteryState[key],result);
- batteryState[key].updatedAt=Date.now();
- formatCurrentBattery();
- return true;
-}
-function pollBattery(){for(const device of handles){try{send(device,encodeBatteryQuery());}catch(e){emit('status',{message:`${device.identity.model} 电量查询失败：${e.message}`});}}}
 function clearChunks(s){for(const b of s.chunks)b.fill(0);s.chunks=[];}
 function start(device,source){
  if(closed||active)return false;
@@ -62,7 +49,7 @@ function decodeSbcReport(report){
 }
 function handleReport(device,report){
  if(!report?.length)return;
- if(handleBatteryReport(device,report))return;
+ if(batterySession?.handleReport(device,report))return;
  if(device===kb6){
   const key=parseNormalKeyboardVoiceKey(report);
   if(key?.phase==='down'){start(device,'KB6 语音键');return;}
@@ -77,7 +64,7 @@ function handleReport(device,report){
   if(active?.device===device&&b.length===64&&b[0]===0x1c){active.chunks.push(Buffer.from(b.subarray(2,58)));active.reports++;}
  }
 }
-parentPort.on('message',m=>{if(m?.type==='toggle')manualToggle=true;if(m?.type==='quit'){closed=true;finish(active,false);for(const d of handles){try{d.handle.close()}catch{}}}});
+parentPort.on('message',m=>{if(m?.type==='toggle')manualToggle=true;if(m?.type==='quit'){closed=true;batterySession?.stop();finish(active,false);for(const d of handles){try{d.handle.close()}catch{}}}});
 try{
  handles=openMiMouseVoiceEndpoints();
  const matches=[];
@@ -93,8 +80,9 @@ try{
  if(!m4&&!kb6)throw new Error('未找到已认证的 M4 或 KB6 接收器');
  if(kb6){const result=SBC.init();if(result!==0)throw new Error('KB6 SBC 解码器初始化失败');}
  for(const device of handles){device.handle.on('data',r=>handleReport(device,r));device.handle.on('error',e=>{if(active?.device===device)finish(active,false);emit('error',{message:`${device.identity.model} HID 读取失败：${e.message}`});});}
+ batterySession=createBatterySession({devices:handles.map(device=>Object.assign(device,{key:device===m4?'m4':'kb6'})),send,emit});
  emit('ready',{model:[m4?.identity.model,kb6?.identity.model].filter(Boolean).join(' + '),message:'M4 / KB6 AI 离线语音输入已就绪。'});
- if(m4||kb6){for(const device of handles){try{send(device,encodeBatteryOpen());}catch{}}setTimeout(pollBattery,200).unref?.();const batteryTimer=setInterval(pollBattery,BATTERY_POLL_MS);batteryTimer.unref?.();}
+ batterySession.start();
  const pulse=setInterval(()=>{
   if(closed){clearInterval(pulse);return;}
   if(manualToggle){manualToggle=false;const device=m4||kb6;if(Date.now()-lastF8>250){lastF8=Date.now();if(active)finish(active,true);else start(device,'F8');}}
